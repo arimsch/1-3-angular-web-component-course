@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1.3 Большая проблема со стилями</title>
+</head>
+<body>
+    <section>
+        <h2>1.3 Большая проблема со стилями</h2>
+        <div id="component-container"></div>
+    </section>
+    <script>
+        const insertElement = (el, containerId) => {
+            const container = document.getElementById(containerId);
+            if (!container) {
+                console.error('Error inserting into DOM');
+                return;
+            }
+            container.appendChild(el);
+        }
+
+        const onLoad = (evt) => {
+            const script = evt.target;
+            const componentName = script.dataset.name || 'default-name';
+            const newElement = document.createElement(componentName);
+            newElement.innerHTML = `
+                <option value="opt1">Option 1</option>
+                <option value="opt2">Option 2</option>
+                <option value="opt3">Option 3</option>
+            `;
+            insertElement(newElement, 'component-container');
+        };
+
+        const onError = (err) => {
+            const script = err.target;
+            const componentName = script.dataset.name || 'unknown';
+            console.error(`Loading error ${componentName}.js:`, err);
+            
+            const errorElement = document.createElement('p');
+            errorElement.textContent = `Ошибка загрузки компонента ${componentName}`;
+            errorElement.style.color = 'red';
+            insertElement(errorElement, 'component-container');
+        };
+
+        const components = ['my-select'];
+
+        components.forEach(component => {
+            const script = document.createElement('script');
+            script.src = `./${component}/${component}.js`;
+            script.dataset.name = component;
+            script.addEventListener('load', onLoad);
+            script.addEventListener('error', onError);
+            document.body.append(script);
+        });
+    </script>
+</body>
+</html>
